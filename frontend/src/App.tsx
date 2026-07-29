@@ -60,8 +60,6 @@ import {
 migrateLegacyBatchScanJob();
 import { BacktestPage } from "./pages/BacktestPage";
 import { FinvizPage } from "./pages/FinvizPage";
-import { BuyPipelinePage } from "./pages/BuyPipelinePage";
-import { PipelineSettingsPanel } from "./components/PipelineSettingsPanel";
 import { SignalTrackerPage } from "./pages/SignalTrackerPage";
 import type {
   GrsPartialRow,
@@ -193,7 +191,7 @@ function formatCsvPoolImportedAt(ts: number): string {
   }
 }
 
-type Tab = "scan" | "weeklyScan" | "portfolio" | "watchlist" | "chart" | "validate" | "finviz" | "pipeline" | "settings";
+type Tab = "scan" | "weeklyScan" | "portfolio" | "watchlist" | "chart" | "validate" | "finviz" | "settings";
 type ValidateSub = "tracker" | "backtest";
 
 function parseScanBodyText(raw: string): Record<string, unknown> {
@@ -3994,7 +3992,6 @@ export default function App() {
         {btn("watchlist", "自选股")}
         {btn("chart", "K线")}
         {btn("finviz", "Finviz筛选")}
-        {btn("pipeline", "自动买点")}
         <button
           type="button"
           onClick={() => setTab("validate")}
@@ -5742,30 +5739,6 @@ export default function App() {
         </>
       ) : null}
 
-      {tab === "pipeline" ? (
-        <BuyPipelinePage
-          theme={theme}
-          dim={dim}
-          muted={muted}
-          onGotoSettings={() => setTab("settings")}
-          onGotoChart={gotoStockChart}
-          watchlistSyms={watchlistSyms}
-          wlAddBusy={wlAddBusy}
-          onAddWatchlist={(symbol, stageLabel, chartTags) => {
-            void addWlSymbol(symbol, {
-              note: `流水线·${stageLabel}`,
-              tags: ["自动买点流水线"],
-              chart_tags: chartTags,
-              trustScanCache: true,
-            }).then((res) => {
-              if (res.ok && res.created) setMsg(`已添加 ${symbol} 到自选`);
-              else if (res.ok) setMsg(`${symbol} 已在自选中`);
-              else setMsg(res.reason);
-            });
-          }}
-        />
-      ) : null}
-
       {tab === "finviz" ? (
         <FinvizPage
           theme={theme}
@@ -5878,7 +5851,6 @@ export default function App() {
 
       {tab === "settings" && (
         <div>
-          <PipelineSettingsPanel theme={theme} dim={dim} />
           <p style={{ color: muted, fontSize: 14 }}>
             用户偏好存 SQLite <code>user_prefs</code>（<code>GET/PATCH /api/settings/</code>）。在 JSON 中加入{" "}
             <code>&quot;uiTheme&quot;: &quot;dark&quot;</code> 或 <code>&quot;light&quot;</code> 保存后全站生效；加入{" "}

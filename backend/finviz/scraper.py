@@ -10,8 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from data.symbol_validate import strip_symbol_junk, is_valid_equity_symbol
-
 import requests
 from lxml import html as lxml_html
 
@@ -210,13 +208,6 @@ def _parse_total_rows(html_text: str) -> int:
     return 0
 
 
-def _normalize_ticker(raw: str) -> str | None:
-    sym = strip_symbol_junk(raw)
-    if sym and is_valid_equity_symbol(sym):
-        return sym
-    return None
-
-
 def _parse_tickers_from_ts(html_text: str) -> list[str]:
     """Finviz 页底 <!-- TS 块：每行 TICKER|price|volume。"""
     match = re.search(r"<!--\s*TS\s*\n(.*?)-->", html_text, re.DOTALL)
@@ -227,8 +218,8 @@ def _parse_tickers_from_ts(html_text: str) -> list[str]:
         line = line.strip()
         if not line or "|" not in line:
             continue
-        sym = _normalize_ticker(line.split("|", 1)[0])
-        if sym:
+        sym = line.split("|", 1)[0].strip().upper()
+        if sym and re.match(r"^[A-Z][A-Z0-9.\-]*$", sym):
             tickers.append(sym)
     return tickers
 
@@ -239,15 +230,15 @@ def _parse_tickers_from_table(html_text: str) -> list[str]:
     tickers: list[str] = []
 
     for td in tree.xpath("//table[contains(@class,'screener_table')]//td[@data-boxover-ticker]"):
-        sym = _normalize_ticker(td.get("data-boxover-ticker") or "")
-        if sym:
+        sym = (td.get("data-boxover-ticker") or "").strip().upper()
+        if sym and re.match(r"^[A-Z][A-Z0-9.\-]*$", sym):
             tickers.append(sym)
     if tickers:
         return tickers
 
     for anchor in tree.xpath("//table[contains(@class,'screener_table')]//a[contains(@class,'tab-link')]"):
-        sym = _normalize_ticker(anchor.text_content() or "")
-        if sym:
+        sym = (anchor.text_content() or "").strip().upper()
+        if sym and re.match(r"^[A-Z][A-Z0-9.\-]*$", sym):
             tickers.append(sym)
     if tickers:
         return tickers
@@ -261,8 +252,8 @@ def _parse_tickers_from_table(html_text: str) -> list[str]:
             href = anchor.get("href") or ""
             m = re.search(r"[?&]t=([A-Z0-9.\-]+)", href, re.I)
             if m:
-                sym = _normalize_ticker(m.group(1))
-                if sym:
+                sym = m.group(1).upper()
+                if re.match(r"^[A-Z][A-Z0-9.\-]*$", sym):
                     tickers.append(sym)
                     break
     return tickers

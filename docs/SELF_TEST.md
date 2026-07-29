@@ -357,7 +357,7 @@ npm install
 npm run dev
 ```
 
-默认 **`http://localhost:5177`**；`/api` 由 Vite 代理到 `8000`（见 `frontend/vite.config.ts`）。
+默认 **`http://localhost:5177`**；`/api` 由 Vite 代理到 `8004`（见 `frontend/vite.config.ts`）。
 
 ### 2.4 与 README 的关系
 

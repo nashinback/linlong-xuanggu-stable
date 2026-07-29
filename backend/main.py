@@ -41,7 +41,6 @@ from routers import (
     universe_api,
     watchlist,
     finviz,
-    pipeline,
 )
 
 _log = logging.getLogger(__name__)
@@ -142,7 +141,6 @@ app.include_router(earnings.router, prefix="/api")
 app.include_router(sell_scan.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 app.include_router(finviz.router, prefix="/api")
-app.include_router(pipeline.router, prefix="/api")
 
 
 def _mount_frontend_dist() -> None:

@@ -45,12 +45,6 @@ async def settings_get():
             "uiTheme": "light | dark",
             "csvSymbolPool": "string[] — 从 CSV 导入的美股代码列表",
             "csvSymbolPoolImportedAt": "number — 最近一次 CSV 导入的 Unix 毫秒时间戳",
-            "pipelineFinvizFilters": "dict — 自动化买点流水线 Finviz 筛选",
-            "pipelinePriceMin": "number | null — 流水线价格下限",
-            "pipelinePriceMax": "number | null — 流水线价格上限",
-            "pipelineAutoStart": "bool — 9:00 后进 Tab 是否自动开跑（不再询问）",
-            "pipelineLastRunDate": "string — 最近一次成功跑批日期 (CN yyyy-mm-dd)",
-            "pipelineLastSettingsHash": "string — 上次跑批时的设置 hash",
         },
         "patchExamples": {
             "nested": {"patch": {"uiTheme": "dark"}},

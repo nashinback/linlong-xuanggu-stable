@@ -141,11 +141,7 @@ def process_scan_symbol_result(
                     "intersect_with_indicators": intersect,
                     "provider": result.get("provider"),
                     "descendingStructure": bool(result.get("descendingStructure")),
-                    "ascendingStructure": bool(result.get("ascendingStructure")),
                     "bounceUnconfirmed": bool(result.get("bounceUnconfirmed")),
-                    "bounceConfirmed": bool(result.get("bounceConfirmed")),
-                    "pullbackUnconfirmed": bool(result.get("pullbackUnconfirmed")),
-                    "ascendingExhaustion": bool(result.get("ascendingExhaustion")),
                     "chartTagsZh": result.get("chartTagsZh") or [],
                 },
             )

@@ -33,7 +33,6 @@ from indicators.mid_green_detach import (
     mid_green_detach_lower_consecutive_days,
     mid_green_detach_lower_hit,
 )
-from indicators.bottom_convergence import bottom_convergence_tag
 from indicators.mid_red_detach_upper import (
     mid_red_detach_upper_consecutive_days,
     mid_red_detach_upper_hit,
@@ -328,7 +327,6 @@ def scan_symbol_indicators(
         )
         mgd_hit = mid_green_detach_lower_hit(mid)
         mgd_consec = mid_green_detach_lower_consecutive_days(mid) if mgd_hit else 0
-        bottom_conv = bottom_convergence_tag(mid)
         mru_hit = mid_red_detach_upper_hit(mid)
         mru_consec = mid_red_detach_upper_consecutive_days(mid) if mru_hit else 0
 
@@ -441,7 +439,6 @@ def scan_symbol_indicators(
             "greenToRedSatHit": grs_hit,
             "midGreenDetachHit": mgd_hit,
             "midGreenDetachConsecutiveDays": mgd_consec,
-            "bottomConvergence": bottom_conv,
             "midRedDetachUpperHit": mru_hit,
             "midRedDetachConsecutiveDays": mru_consec,
             "scanMode": scan_mode,

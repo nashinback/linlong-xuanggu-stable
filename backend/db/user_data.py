@@ -88,9 +88,6 @@ def init_user_data_schema() -> None:
     from db.backtest_history_store import init_backtest_history_table
 
     init_backtest_history_table()
-    from db.pipeline_store import init_pipeline_tables
-
-    init_pipeline_tables()
 
 
 # --- portfolio ---

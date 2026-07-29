@@ -21,26 +21,6 @@ def strip_symbol_junk(raw: str) -> str:
     return sym.strip()
 
 
-def is_valid_equity_symbol(sym: str) -> bool:
-    s = strip_symbol_junk(sym)
-    return bool(s) and bool(_SYMBOL_RE.fullmatch(s))
-
-
-def sanitize_equity_symbols(symbols: list[str]) -> list[str]:
-    """去噪、格式校验、去重（保持顺序）。"""
-    out: list[str] = []
-    seen: set[str] = set()
-    for raw in symbols:
-        sym = strip_symbol_junk(str(raw))
-        if not sym or not _SYMBOL_RE.fullmatch(sym):
-            continue
-        if sym in seen:
-            continue
-        seen.add(sym)
-        out.append(sym)
-    return out
-
-
 def _has_local_ohlcv(sym: str) -> bool:
     try:
         from data.ohlcv import candles_ohlcv_finite_rows

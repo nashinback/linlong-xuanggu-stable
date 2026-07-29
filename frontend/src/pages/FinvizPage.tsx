@@ -290,37 +290,6 @@ export function FinvizPage({ theme, dim, onImportToScan, onGotoScan }: FinvizPag
         <button type="button" onClick={() => void runScrape()} disabled={scraping || loadingFilters}>
           {scraping ? "抓取中…" : "开始抓取"}
         </button>
-        <button
-          type="button"
-          disabled={loadingFilters || Object.keys(selected).length === 0}
-          onClick={async () => {
-            setMsg("");
-            try {
-              const st = await fetch("/api/pipeline/status");
-              const cur = st.ok ? await st.json() : {};
-              const body = {
-                finvizFilters: { ...selected },
-                priceMin: cur.settings?.priceMin ?? null,
-                priceMax: cur.settings?.priceMax ?? null,
-                autoStart: Boolean(cur.settings?.autoStart),
-              };
-              const r = await fetch("/api/pipeline/settings", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-              });
-              if (!r.ok) {
-                setMsg(await r.text());
-                return;
-              }
-              setMsg(`已保存 ${Object.keys(selected).length} 项筛选为流水线股票池（见设置 / 自动买点 Tab）`);
-            } catch (e) {
-              setMsg(String(e));
-            }
-          }}
-        >
-          保存为流水线股票池
-        </button>
         <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
           <input
             type="checkbox"
