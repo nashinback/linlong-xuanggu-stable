@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # v5 / v6 run on Node.js 24 (GitHub-hosted ubuntu-latest supports them).
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install -U pip
+          pip install -r requirements-smoke.txt
+      - name: Compileall
+        run: python -m compileall . -q
+      - name: Pytest
+        run: pytest tests -q

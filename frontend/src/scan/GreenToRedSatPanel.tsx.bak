@@ -1,0 +1,42 @@
+export type UiTheme = "light" | "dark";
+
+export type LogLine = { t: number; text: string };
+
+/** SSE hit 行，供虚拟列表展示 */
+export type ScanHitRow = {
+  key: string;
+  symbol: string;
+  urgency_score: number;
+  indicatorHit: boolean;
+  buyHit: boolean;
+  addHit: boolean;
+  sellHit: boolean;
+  clearHit: boolean;
+  triBuyHit: boolean;
+  triSellHit: boolean;
+  greenToRedSatHit: boolean;
+  jueceCrossLabels: string[];
+  scanMode: string;
+  scanDecision: string;
+  p: number | null;
+  signalSummary: string;
+};
+
+/** 专项扫描：末根满足绿转红 / sat热 / sat刚出现 之一的分解行 */
+export type GrsPartialRow = {
+  key: string;
+  symbol: string;
+  greenToRed: boolean;
+  satHot: boolean;
+  satAppeared: boolean;
+  greenToRedSatHit: boolean;
+  diff: number | null;
+  sat: number | null;
+};
+
+export type ScanLastMeta = {
+  mode: string;
+  poolLabel: string;
+  running: boolean;
+  symbolCount?: number;
+} | null;

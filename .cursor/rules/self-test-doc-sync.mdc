@@ -1,0 +1,14 @@
+---
+description: SELF_TEST.md is optional archive only; user tests come from chat steps (see user-facing-test-steps.mdc)
+alwaysApply: true
+---
+
+# `SELF_TEST.md`（仓库归档，非用户主文档）
+
+用户以**对话里的「手动测试」**为准验收，**不依赖**本文档。
+
+## Agent
+
+- **不要**在每次小改后强迫更新 `docs/SELF_TEST.md`；用户认为该文档对日常测试**无帮助**。
+- **必须**在可测改动后，按 **`.cursor/rules/user-facing-test-steps.mdc`** 在回复中写**非技术人员可执行**的步骤。
+- 仅当用户明确要求「更新 SELF_TEST」或发版归档时，再改 `docs/SELF_TEST.md`。

@@ -1,0 +1,16 @@
+---
+description: After editing backend Python, run backup-project.ps1 into backup/
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Post-edit backup
+
+When you change files under `backend/` (routers, data, core, db, etc.), **before ending the turn**, run the project backup once from the **`us-stock-screener` repo root** (the folder that contains `scripts\backup-project.ps1`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-project.ps1
+```
+
+- Cursor also runs this automatically on **Agent stop** via `.cursor/hooks.json` (if the workspace root loads project hooks).
+- Skip if the user explicitly asked not to run backups this session.

@@ -1,0 +1,24 @@
+# Local secrets / proxy (do not commit)
+backend/.env
+
+# Backup copies (robocopy output; huge — never commit)
+backup/
+
+# Python
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.venv/
+venv/
+
+# Node
+**/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Pine 对表脚本输出（`backend/scripts/dump_p_pine_components.py`）
+backend/out_pine_dump/
+backend/_pine_dump*/
+backend/out_pine_baseline/
