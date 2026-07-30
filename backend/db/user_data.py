@@ -77,6 +77,22 @@ def init_user_data_schema() -> None:
             ).fetchall()
             for i, row in enumerate(rows):
                 cx.execute("UPDATE watchlist SET sort_order = ? WHERE id = ?", (i, row["id"]))
+        cx.execute(
+            """
+            CREATE TABLE IF NOT EXISTS watchlist_symbol_notes (
+                symbol TEXT PRIMARY KEY COLLATE NOCASE,
+                note TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
+        cx.execute(
+            """
+            INSERT OR IGNORE INTO watchlist_symbol_notes (symbol, note, updated_at)
+            SELECT symbol, note, updated_at FROM watchlist
+            WHERE note IS NOT NULL AND TRIM(note) != ''
+            """
+        )
         cx.commit()
     init_ohlcv_cache_table()
     from db.prd_cache import init_prd_cache_tables
@@ -176,6 +192,42 @@ def portfolio_delete(item_id: str) -> bool:
 # --- watchlist ---
 
 
+def _saved_watchlist_symbol_note(symbol: str) -> str | None:
+    sym = symbol.strip().upper()
+    if not sym:
+        return None
+    with _connect() as cx:
+        row = cx.execute(
+            "SELECT note FROM watchlist_symbol_notes WHERE symbol = ? COLLATE NOCASE",
+            (sym,),
+        ).fetchone()
+    if not row:
+        return None
+    note = str(row["note"] or "").strip()
+    return note or None
+
+
+def _persist_watchlist_symbol_note(symbol: str, note: str | None) -> None:
+    sym = symbol.strip().upper()
+    if not sym:
+        return
+    text = (note or "").strip()
+    now = _utc_now()
+    with _connect() as cx:
+        if text:
+            cx.execute(
+                """
+                INSERT INTO watchlist_symbol_notes (symbol, note, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(symbol) DO UPDATE SET
+                  note = excluded.note,
+                  updated_at = excluded.updated_at
+                """,
+                (sym, text, now),
+            )
+        cx.commit()
+
+
 def _parse_watchlist_row(d: dict[str, Any]) -> dict[str, Any]:
     try:
         d["tags"] = json.loads(d.pop("tags_json") or "[]")
@@ -216,6 +268,7 @@ def watchlist_create(
     now = _utc_now()
     tags_json = json.dumps(tags or [], ensure_ascii=False)
     chart_tags_json = json.dumps(chart_tags or [], ensure_ascii=False)
+    note_text = note if note is not None else _saved_watchlist_symbol_note(sym)
     with _connect() as cx:
         try:
             cx.execute("UPDATE watchlist SET sort_order = sort_order + 1")
@@ -224,17 +277,19 @@ def watchlist_create(
                 INSERT INTO watchlist (id, symbol, tags_json, chart_tags_json, note, sort_order, created_at, updated_at)
                 VALUES (?,?,?,?,?,0,?,?)
                 """,
-                (wid, sym, tags_json, chart_tags_json, note, now, now),
+                (wid, sym, tags_json, chart_tags_json, note_text, now, now),
             )
             cx.commit()
         except sqlite3.IntegrityError as e:
             raise ValueError(f"symbol already in watchlist: {sym}") from e
+    if note_text:
+        _persist_watchlist_symbol_note(sym, note_text)
     return {
         "id": wid,
         "symbol": sym,
         "tags": tags or [],
         "chart_tags": chart_tags or [],
-        "note": note,
+        "note": note_text,
         "pinned": False,
         "sort_order": 0,
         "created_at": now,
@@ -278,6 +333,8 @@ def watchlist_update(
             "SELECT id, symbol, tags_json, chart_tags_json, note, pinned, created_at, updated_at FROM watchlist WHERE id = ?",
             (item_id,),
         ).fetchone()
+    if note is not None and row2:
+        _persist_watchlist_symbol_note(str(row2["symbol"]), new_note)
     return _parse_watchlist_row(dict(row2))
 
 

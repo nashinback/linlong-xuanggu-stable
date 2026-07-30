@@ -117,6 +117,45 @@ def _merge_incremental_ohlcv(
     return working, prov_acc
 
 
+def _tail_fetch_daily_if_behind(
+    sym: str,
+    base: list[dict[str, Any]],
+    base_provider: str | None,
+    interval_n: str,
+    period_n: str,
+    ttl: int,
+) -> tuple[list[dict[str, Any]], str] | None:
+    """K 线末根仍落后时，用短窗口 (5d/7d/1mo) 再拉一次尾部 bar。"""
+    if interval_n != "1d" or not ohlcv_daily_bars_behind(base, interval_n):
+        return None
+    working = base
+    prov_acc = str(base_provider or "merge")
+    for tail_period in ("5d", "7d", "1mo"):
+        fresh, provider = fetch_ohlcv_with_fallback(
+            sym,
+            interval_n,
+            tail_period,
+            stooq_fallback=ohlcv_stooq_fallback_enabled(),
+        )
+        fresh = candles_ohlcv_finite_rows(fresh)
+        if not fresh:
+            continue
+        merged = candles_ohlcv_finite_rows(_merge_ohlcv_candles(working, fresh))
+        if not merged:
+            continue
+        working = merged
+        prov_acc = str(provider or prov_acc)
+        if not ohlcv_daily_bars_behind(working, interval_n):
+            break
+    if working is base:
+        return None
+    try:
+        set_cached(sym, interval_n, period_n, ttl, working, prov_acc)
+    except Exception as e:
+        _log.warning("OHLCV tail fetch cache write failed for %s: %s", sym, e)
+    return working, prov_acc
+
+
 def _load_scan_ohlcv(
     sym: str,
     interval_n: str,
@@ -154,6 +193,12 @@ def _load_scan_ohlcv(
                     if merged:
                         clear_ohlcv_miss(sym_u, interval_n, period_n)
                         return merged
+                    tail = _tail_fetch_daily_if_behind(
+                        sym_u, safe, cached_provider, interval_n, period_n, ttl
+                    )
+                    if tail:
+                        clear_ohlcv_miss(sym_u, interval_n, period_n)
+                        return tail
                 elif purpose in ("chart", "auto", "warmup", "scan"):
                     merged = _merge_incremental_ohlcv(
                         sym_u, safe, cached_provider, interval_n, period_n, ttl
@@ -163,14 +208,20 @@ def _load_scan_ohlcv(
                         return merged
             else:
                 last_key = candle_last_day_key(safe)
-                exp = (expected_bar_date or "").strip()[:10] or None
-                if purpose == "scan" and exp and last_key and last_key != exp:
+                exp = (expected_bar_date or "").strip()[:10] or expected_latest_us_daily_bar_key()
+                if purpose in ("scan", "chart") and last_key and last_key < exp:
                     merged = _merge_incremental_ohlcv(
                         sym_u, safe, cached_provider, interval_n, period_n, ttl
                     )
                     if merged:
                         clear_ohlcv_miss(sym_u, interval_n, period_n)
                         return merged
+                    tail = _tail_fetch_daily_if_behind(
+                        sym_u, safe, cached_provider, interval_n, period_n, ttl
+                    )
+                    if tail:
+                        clear_ohlcv_miss(sym_u, interval_n, period_n)
+                        return tail
                 return safe, str(cached_provider or "cache")
 
     stale, stale_provider, _stale_meta, _ = get_cached_with_meta_full(
@@ -192,6 +243,10 @@ def _load_scan_ohlcv(
         stooq_fallback=ohlcv_stooq_fallback_enabled(),
     )
     candles = candles_ohlcv_finite_rows(candles)
+    if candles and interval_n == "1d" and ohlcv_daily_bars_behind(candles, interval_n):
+        tail = _tail_fetch_daily_if_behind(sym_u, candles, provider, interval_n, period_n, ttl)
+        if tail:
+            candles, provider = tail
     if candles:
         try:
             set_cached(sym_u, interval_n, period_n, ttl, candles, provider, meta_extra={"purpose": purpose})

@@ -5,6 +5,7 @@
 - Snapshot of `us-stock-screener` at commit **c5e7172** (`202607240909`)
 - **Last commit before automatic buy-point pipeline** (`f567393` and later)
 - No `BuyPipelinePage`, `pipeline_store`, or `pipeline_runner`
+- Watchlist notes are archived per symbol (`watchlist_symbol_notes`); deleting and re-adding restores the last saved note
 - Kept as a runnable stable line separate from main development
 
 ## Ports (do not collide with main / other local apps)
